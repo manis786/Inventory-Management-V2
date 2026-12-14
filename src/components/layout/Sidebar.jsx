@@ -2,28 +2,37 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   LayoutDashboard, Calculator, ShoppingBag, Layers, Warehouse, ClipboardCheck,
-  Truck, Users, Wallet, BarChart3, ChevronLeft, ChevronRight, Store, 
-  ChevronDown, Scale, FileText, TrendingUp, PackageCheck, History, BookOpen, 
-  RefreshCw, Coins, PieChart, Clock, FileX, PackageSearch, BarChart4, 
-  TrendingDown, Award, AlertTriangle, Landmark, BadgePercent, ArrowRightLeft, 
-  Briefcase, FileSpreadsheet, Contact2, UserCheck, ShoppingCartIcon,ShieldCheck
+  Truck, Users, Wallet, BarChart3, ChevronLeft, ChevronRight, Store,
+  ChevronDown, Scale, FileText, TrendingUp, PackageCheck, History, BookOpen,
+  RefreshCw, Coins, PieChart, Clock, FileX, PackageSearch, BarChart4,
+  TrendingDown, Award, AlertTriangle, Landmark, BadgePercent, ArrowRightLeft,
+  Briefcase, FileSpreadsheet, Contact2, UserCheck, ShoppingCartIcon, ShieldCheck
 } from 'lucide-react';
+
+const OPERATIONS_REPORT_IDS = new Set([
+  'daily_register_report',
+  'product_margin_report',
+  'inventory_report',
+  'item_ledger',
+  'peak_hours_report',
+  'void_returns_report'
+]);
 
 export function Sidebar() {
   const {
-    activeModule, setActiveModule, setActiveReport,
+    activeModule, activeReport, setActiveModule, setActiveReport,
     sidebarCollapsed, setSidebarCollapsed
   } = useApp();
 
   const [expandedSubmenus, setExpandedSubmenus] = useState({
-    'operations_reports': false,
+    'operations_reports': true,
     'supply_chain_reports': false,
     'finance_reports': false
   });
 
-  const toggleSubmenu = (menuKey, e) => { 
-    e.stopPropagation(); 
-    setExpandedSubmenus(prev => ({ ...prev, [menuKey]: !prev[menuKey] })); 
+  const toggleSubmenu = (menuKey, e) => {
+    e.stopPropagation();
+    setExpandedSubmenus(prev => ({ ...prev, [menuKey]: !prev[menuKey] }));
   };
 
   const menuGroups = [
@@ -34,7 +43,7 @@ export function Sidebar() {
         { name: 'POS Sales', icon: Calculator },
         { name: 'Credit Sales', icon: FileSpreadsheet },
         { name: 'Products', icon: ShoppingBag },
-        { name: 'Categories', icon: Layers }, 
+        { name: 'Categories', icon: Layers },
         { name: 'Inventory', icon: Warehouse },
         {
           name: 'Operations Reports', icon: BarChart3, hasSubmenu: true, submenuKey: 'operations_reports',
@@ -182,7 +191,17 @@ export function Sidebar() {
                   {item.hasSubmenu && expandedSubmenus[item.submenuKey] && !sidebarCollapsed && (
                     <div className="pl-4 mt-1 ml-5 border-l border-slate-800 flex flex-col gap-0.5">
                       {item.subItems.map((sub) => {
-                        const isSubSelected = activeModule === (sub.id === 'trial_balance' ? 'Trial Balance' : sub.name);
+                        const isOpsReport = OPERATIONS_REPORT_IDS.has(sub.id);
+                        const isSubSelected =
+                          sub.id === 'trial_balance'
+                            ? activeModule === 'Trial Balance'
+                            : sub.id === 'pl_statement'
+                            ? activeModule === 'Profit & Loss'
+                            : isOpsReport
+                            ? (activeModule === 'Operations Report' || activeModule === 'Reports') &&
+                              activeReport === sub.id
+                            : activeModule === 'Reports' && activeReport === sub.id;
+
                         return (
                           <button
                             key={sub.id}
@@ -190,6 +209,12 @@ export function Sidebar() {
                               if (sub.id === 'trial_balance') {
                                 setActiveModule('Trial Balance');
                                 if (setActiveReport) setActiveReport('trial_balance');
+                              } else if (sub.id === 'pl_statement') {
+                                setActiveModule('Profit & Loss');
+                                if (setActiveReport) setActiveReport('pl_statement');
+                              } else if (isOpsReport) {
+                                setActiveModule('Operations Report');
+                                if (setActiveReport) setActiveReport(sub.id);
                               } else {
                                 setActiveModule('Reports');
                                 if (setActiveReport) setActiveReport(sub.id);

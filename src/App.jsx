@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
 import AppShell from './components/layout/AppShell';
@@ -25,13 +24,19 @@ import Purchases from './pages/Purchases.jsx';
 
 // Component Imports
 import { PurchaseManager } from './components/ui/PurchaseManager.jsx';
-import  TrialBalance  from './components/ui/TrialBalance.jsx';
+import TrialBalance from './components/ui/TrialBalance.jsx';
+import { ProfitAndLoss } from './components/ui/ProfitAndLoss';
+import { DailyCashRegister } from './components/ui/DailyCashRegister';
+import { SalesAndMargins } from './components/ui/SalesAndMargins';
+import { InventoryValuation } from './components/ui/InventoryValuation';
+import { ItemCardexLedger } from './components/ui/ItemCardexLedger';
+import { PeakHourAnalytics } from './components/ui/PeakHourAnalytics';
+import { ReturnsAndVoidsLog } from './components/ui/ReturnsAndVoidsLog';
 
 // Login Page Import
 import Login from './pages/Login.jsx';
 
 function ERPContent() {
-  // 🔥 FIXED: activeReport extract kar liya context se
   const { activeModule, activeReport, currentUser } = useApp();
   const navigate = useNavigate();
 
@@ -50,11 +55,37 @@ function ERPContent() {
     return <Login />;
   }
 
+  const renderOperationsReport = (reportId) => {
+    switch (reportId) {
+      case 'daily_register_report':
+        return <DailyCashRegister />;
+      case 'product_margin_report':
+        return <SalesAndMargins />;
+      case 'inventory_report':
+        return <InventoryValuation />;
+      case 'item_ledger':
+        return <ItemCardexLedger />;
+      case 'peak_hours_report':
+        return <PeakHourAnalytics />;
+      case 'void_returns_report':
+        return <ReturnsAndVoidsLog />;
+      default:
+        return null;
+    }
+  };
+
   // 4. Active module render switch
   const renderModule = () => {
-    // 🔥 FIXED: Direct 'Trial Balance' module ka check
     if (activeModule === 'Trial Balance') {
       return <TrialBalance />;
+    }
+
+    if (activeModule === 'Profit & Loss') {
+      return <ProfitAndLoss />;
+    }
+
+    if (activeModule === 'Operations Report') {
+      return renderOperationsReport(activeReport) || <Reports />;
     }
 
     switch (activeModule) {
@@ -62,7 +93,7 @@ function ERPContent() {
         return <Dashboard />;
       case 'POS Sales':
         return <POSSales />;
-      case 'Credit Sales': 
+      case 'Credit Sales':
         return <CreditSales />;
       case 'Products':
         return <Products />;
@@ -87,11 +118,13 @@ function ERPContent() {
       case 'Expenses':
         return <Expenses />;
       case 'Reports':
-        // 🔥 FIXED: Jab Sidebar se Reports click ho aur subItem 'trial_balance' ho
         if (activeReport === 'trial_balance') {
           return <TrialBalance />;
         }
-        return <Reports />;
+        if (activeReport === 'pl_statement') {
+          return <ProfitAndLoss />;
+        }
+        return renderOperationsReport(activeReport) || <Reports />;
       case 'Human Resources':
         return <HumanResources />;
       case 'Users & Roles':
@@ -121,6 +154,7 @@ function App() {
       <Routes>
         <Route path="/*" element={<ERPContent />} />
         <Route path="/reports/trial-balance" element={<TrialBalance />} />
+        <Route path="/reports/profit-loss" element={<ProfitAndLoss />} />
       </Routes>
     </AppProvider>
   );
