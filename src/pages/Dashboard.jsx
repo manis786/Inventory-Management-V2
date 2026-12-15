@@ -3,24 +3,23 @@ import { API_BASE_URL } from '../config/api';
 import { formatPKR } from '../data/store';
 import {
   AreaChart, Area, BarChart, Bar, LineChart, Line,
-  PieChart, Pie, Cell, RadialBarChart, RadialBar,
+  PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, ReferenceLine, ComposedChart
 } from 'recharts';
 import {
   TrendingUp, TrendingDown, ShoppingCart, Package, Users, Truck,
   DollarSign, AlertTriangle, BarChart3, Activity, Zap, Target,
-  ArrowUpRight, ArrowDownRight, Building2, Clock, Star,
-  ShieldCheck, Flame, RefreshCw, ChevronRight, BoxIcon,
-  CreditCard, Wallet, Banknote, Eye, MoreHorizontal,
-  Layers, Store, Calendar, Award, AlertCircle
+  Building2, Star, ShieldCheck, Wallet, CreditCard, BoxIcon,
+  Layers, Store, AlertCircle
 } from 'lucide-react';
 
 // ─── Utility ────────────────────────────────────────────────────────────────
 const fmtK = (n) => {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return n?.toLocaleString() ?? '0';
+  const num = Number(n || 0);
+  if (Math.abs(num) >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(num) >= 1_000) return `${(num / 1_000).toFixed(0)}K`;
+  return num.toLocaleString('en-PK');
 };
 
 const pct = (a, b) => (b ? (((a - b) / b) * 100).toFixed(1) : '0.0');
@@ -29,8 +28,7 @@ const pct = (a, b) => (b ? (((a - b) / b) * 100).toFixed(1) : '0.0');
 const SparkLine = ({ data, color = '#6366f1', dataKey = 'value' }) => (
   <ResponsiveContainer width="100%" height={44}>
     <LineChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 4 }}>
-      <Line type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2}
-        dot={false} />
+      <Line type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2} dot={false} />
     </LineChart>
   </ResponsiveContainer>
 );
@@ -46,11 +44,10 @@ const MetricCard = ({ title, value, sub, icon: Icon, color, trend, sparkData, sp
     violet: { bg: 'bg-violet-500/10', text: 'text-violet-500', border: 'border-violet-500/20', spark: '#8b5cf6' },
   };
   const c = colors[color] || colors.indigo;
-  const isUp = trend >= 0;
+  const isUp = Number(trend) >= 0;
 
   return (
     <div className={`bg-white dark:bg-slate-900 border ${c.border} rounded-2xl p-5 flex flex-col gap-3 hover:-translate-y-0.5 transition-all duration-300 card-shadow dark:card-shadow-dark group relative overflow-hidden`}>
-      {/* Glow accent */}
       <div className={`absolute -top-6 -right-6 w-24 h-24 ${c.bg} rounded-full blur-xl opacity-60 group-hover:opacity-100 transition-opacity`} />
 
       <div className="flex items-start justify-between relative z-10">
@@ -59,13 +56,13 @@ const MetricCard = ({ title, value, sub, icon: Icon, color, trend, sparkData, sp
         </div>
         <span className={`flex items-center gap-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full ${isUp ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400'}`}>
           {isUp ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
-          {Math.abs(trend)}%
+          {Math.abs(Number(trend || 0))}%
         </span>
       </div>
 
       <div className="relative z-10">
         <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-0.5">{title}</p>
-        <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 tracking-tight">{prefix}{value}</h2>
+        <h2 className="text-xl xl:text-2xl font-black text-slate-800 dark:text-slate-100 tracking-tight break-words">{prefix}{value}</h2>
         <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">{sub}</p>
       </div>
 
@@ -105,7 +102,7 @@ const CustomTooltip = ({ active, payload, label, prefix = 'Rs ' }) => {
           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
           <span className="text-slate-300">{p.name}:</span>
           <span className="text-white font-bold">
-            {typeof p.value === 'number' && p.value > 1000 ? `${prefix}${fmtK(p.value)}` : p.value}
+            {typeof p.value === 'number' ? `${prefix}${p.value.toLocaleString('en-PK')}` : p.value}
           </span>
         </div>
       ))}
@@ -116,10 +113,10 @@ const CustomTooltip = ({ active, payload, label, prefix = 'Rs ' }) => {
 // ─── Alert Row ────────────────────────────────────────────────────────────────
 const AlertRow = ({ type, title, desc, time }) => {
   const cfg = {
-    critical: { bg: 'bg-rose-50 dark:bg-rose-950/20', icon: 'bg-rose-500', border: 'border-rose-200 dark:border-rose-900/40', dot: 'bg-rose-500' },
-    warning: { bg: 'bg-amber-50 dark:bg-amber-950/20', icon: 'bg-amber-500', border: 'border-amber-200 dark:border-amber-900/40', dot: 'bg-amber-400' },
-    info: { bg: 'bg-blue-50 dark:bg-blue-950/20', icon: 'bg-blue-500', border: 'border-blue-200 dark:border-blue-900/40', dot: 'bg-blue-400' },
-    success: { bg: 'bg-emerald-50 dark:bg-emerald-950/20', icon: 'bg-emerald-500', border: 'border-emerald-200 dark:border-emerald-900/40', dot: 'bg-emerald-500' },
+    critical: { bg: 'bg-rose-50 dark:bg-rose-950/20', border: 'border-rose-200 dark:border-rose-900/40', dot: 'bg-rose-500' },
+    warning: { bg: 'bg-amber-50 dark:bg-amber-950/20', border: 'border-amber-200 dark:border-amber-900/40', dot: 'bg-amber-400' },
+    info: { bg: 'bg-blue-50 dark:bg-blue-950/20', border: 'border-blue-200 dark:border-blue-900/40', dot: 'bg-blue-400' },
+    success: { bg: 'bg-emerald-50 dark:bg-emerald-950/20', border: 'border-emerald-200 dark:border-emerald-900/40', dot: 'bg-emerald-500' },
   };
   const s = cfg[type] || cfg.info;
   return (
@@ -136,20 +133,19 @@ const AlertRow = ({ type, title, desc, time }) => {
 
 // ─── Combined Historical + Forecast chart data ────────────────────────────────
 const buildForecastData = (monthlyAnalytics = []) => {
-  const hist = monthlyAnalytics.map(m => ({
+  const hist = monthlyAnalytics.map((m) => ({
     month: (m.month || '').slice(0, 3),
     actual: m.revenue,
     profit: m.profit,
     expenses: m.expenses,
   }));
-  // Static AI forecast for next 4 months (can be replaced with ML later)
   const AI_FORECASTING = [
     { month: 'Jul 2026', forecast: 2750000, upperBound: 3000000, lowerBound: 2500000 },
     { month: 'Aug 2026', forecast: 2900000, upperBound: 3200000, lowerBound: 2600000 },
     { month: 'Sep 2026', forecast: 3200000, upperBound: 3550000, lowerBound: 2850000 },
     { month: 'Oct 2026', forecast: 3050000, upperBound: 3400000, lowerBound: 2700000 },
   ];
-  const fore = AI_FORECASTING.slice(0, 4).map(f => ({
+  const fore = AI_FORECASTING.slice(0, 4).map((f) => ({
     month: f.month.slice(0, 3),
     forecast: f.forecast,
     upper: f.upperBound,
@@ -160,14 +156,12 @@ const buildForecastData = (monthlyAnalytics = []) => {
 
 // ─── Dashboard Component ──────────────────────────────────────────────────────
 export function Dashboard() {
-  // 1. SAARE HOOKS (STATES) TOP PAR
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [activeTab, setActiveTab] = useState('revenue');
 
-  // 2. FETCH DATA EFFECT
   useEffect(() => {
     let isMounted = true;
 
@@ -193,7 +187,6 @@ export function Dashboard() {
     };
 
     getDashboardData();
-    // Auto-refresh every 60 seconds
     const interval = setInterval(getDashboardData, 60000);
 
     return () => {
@@ -202,15 +195,12 @@ export function Dashboard() {
     };
   }, []);
 
-  // 3. TIME INTERVAL EFFECT
   useEffect(() => {
     const t = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
 
-  
-  // 4. USE-MEMO KO 'IF (LOADING)' SE UPAR RAKH DIYA (RULES OF HOOKS SAFE)
-const kpis = useMemo(() => {
+  const kpis = useMemo(() => {
     if (!dashboardData) {
       return {
         curMonth: { revenue: 0, profit: 0, expenses: 0, transactions: 0 },
@@ -234,22 +224,19 @@ const kpis = useMemo(() => {
       }, 0);
     };
 
-    // Dynamic Analytics from real DB data
     const curMonth = monthlyAnalytics[monthlyAnalytics.length - 1] || { revenue: 0, profit: 0, expenses: 0, transactions: 0 };
     const prevMonth = monthlyAnalytics[monthlyAnalytics.length - 2] || { revenue: 0, profit: 0, expenses: 0, transactions: 0 };
-    const totalRevenue = monthlyAnalytics.reduce((s, m) => s + m.revenue, 0);
-    const totalProfit = monthlyAnalytics.reduce((s, m) => s + m.profit, 0);
-    const totalExpenses = monthlyAnalytics.reduce((s, m) => s + m.expenses, 0);
-    const totalTxns = monthlyAnalytics.reduce((s, m) => s + m.transactions, 0);
+    const totalRevenue = monthlyAnalytics.reduce((s, m) => s + Number(m.revenue || 0), 0);
+    const totalProfit = monthlyAnalytics.reduce((s, m) => s + Number(m.profit || 0), 0);
+    const totalExpenses = monthlyAnalytics.reduce((s, m) => s + Number(m.expenses || 0), 0);
+    const totalTxns = monthlyAnalytics.reduce((s, m) => s + Number(m.transactions || 0), 0);
 
-    // Operational KPIs
-    const activeSuppliers = Array.isArray(suppliers) ? suppliers.filter(s => s.status === 'active').length : 0;
-    const activeCustomers = Array.isArray(customers) ? customers.filter(c => c.status === 'active').length : 0;
-    const pendingPOs = Array.isArray(purchases) ? purchases.filter(p => p.status?.toLowerCase() === 'pending').length : 0;
-    const lowStock = Array.isArray(products) ? products.filter(p => p.stock > 0 && p.stock <= (p.minStock || 10)).length : 0;
-    const outStock = Array.isArray(products) ? products.filter(p => p.stock === 0).length : 0;
+    const activeSuppliers = Array.isArray(suppliers) ? suppliers.filter((s) => s.status === 'active').length : 0;
+    const activeCustomers = Array.isArray(customers) ? customers.filter((c) => c.status === 'active').length : 0;
+    const pendingPOs = Array.isArray(purchases) ? purchases.filter((p) => p.status?.toLowerCase() === 'pending').length : 0;
+    const lowStock = Array.isArray(products) ? products.filter((p) => p.stock > 0 && p.stock <= (p.minStock || 10)).length : 0;
+    const outStock = Array.isArray(products) ? products.filter((p) => p.stock === 0).length : 0;
 
-    // Financial totals
     const totalPayable = calculateTotal(purchases, 'approved');
     const totalReceivable = calculateTotal(sales, 'approved');
     const grossMargin = totalRevenue > 0 ? ((totalProfit / totalRevenue) * 100).toFixed(1) : '0';
@@ -260,8 +247,7 @@ const kpis = useMemo(() => {
       pendingPOs, activeCustomers, grossMargin
     };
   }, [dashboardData]);
-  // 5. AB SAARE HOOKS KHATAM HONE KE BAAD LOADING CHECK LAGAYEIN
-  // if (loading) return <div className="p-20 text-center text-slate-500 font-bold">Loading Matrix ERP...</div>;
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] w-full gap-4">
@@ -295,7 +281,6 @@ const kpis = useMemo(() => {
 
   if (!dashboardData) return <div className="p-20 text-center text-rose-500">Data not found</div>;
 
-  // Destructure dynamic data from API
   const { products, customers, suppliers } = dashboardData;
   const purchases = dashboardData.purchases || [];
   const monthlyAnalytics = dashboardData.monthlyAnalytics || [];
@@ -306,16 +291,8 @@ const kpis = useMemo(() => {
   const recentTransactions = dashboardData.recentTransactions || [];
 
   const forecastData = buildForecastData(monthlyAnalytics);
+  const avgTxnAmount = kpis.totalTxns > 0 ? Math.round(kpis.totalRevenue / kpis.totalTxns) : 0;
 
-  // ── Revenue Tab Data (Dynamic) ───────────────────────────────────────────────
-  const tabData = {
-    revenue: monthlyAnalytics.map(m => ({ name: (m.month || '').slice(0, 3), value: m.revenue })),
-    profit: monthlyAnalytics.map(m => ({ name: (m.month || '').slice(0, 3), value: m.profit })),
-    expenses: monthlyAnalytics.map(m => ({ name: (m.month || '').slice(0, 3), value: m.expenses })),
-    transactions: monthlyAnalytics.map(m => ({ name: (m.month || '').slice(0, 3), value: m.transactions })),
-  };
-
-  // ── Operational Alerts (Dynamic from real data) ──────────────────────────────
   const latestTxn = recentTransactions[0];
   const alerts = [
     ...(kpis.outStock > 0 ? [{
@@ -332,7 +309,7 @@ const kpis = useMemo(() => {
     }] : []),
     ...(latestTxn ? [{
       type: 'success', title: `Latest Sale: ${latestTxn.id}`,
-      desc: `Rs ${(latestTxn.total || 0).toLocaleString()} · ${latestTxn.paymentType} · ${latestTxn.branch || 'HQ'}`, time: latestTxn.time || 'Today'
+      desc: `${formatPKR(latestTxn.total || 0)} · ${latestTxn.paymentType} · ${latestTxn.branch || 'HQ'}`, time: latestTxn.time || 'Today'
     }] : []),
     {
       type: 'info', title: 'Dashboard synced from live database',
@@ -340,14 +317,10 @@ const kpis = useMemo(() => {
     },
   ];
 
-  // ── Category Distribution (Dynamic) ─────────────────────────────────────────
   const topCategories = categoryDistribution.slice(0, 6);
-  const maxCatValue = topCategories.length > 0 ? Math.max(...topCategories.map(c => c.value)) : 1;
+  const maxCatValue = topCategories.length > 0 ? Math.max(...topCategories.map((c) => c.value)) : 1;
+  const totalPaymentValue = paymentMethodShare.reduce((s, p) => s + Number(p.value || 0), 0);
 
-  // ── Payment Methods (Dynamic) ────────────────────────────────────────────────
-  const totalPaymentValue = paymentMethodShare.reduce((s, p) => s + p.value, 0);
-
-  // ── Branch Comparison (Static - single branch system) ────────────────────────
   const branchData = [
     { name: 'Karachi HQ', Sales: kpis.totalRevenue, Expenses: kpis.totalExpenses, Profit: kpis.totalProfit }
   ];
@@ -375,13 +348,12 @@ const kpis = useMemo(() => {
           </p>
         </div>
 
-        {/* Quick stats ribbon */}
         <div className="flex items-center gap-2 flex-wrap">
           {[
             { label: 'Products', val: products.length, color: 'text-indigo-600 dark:text-indigo-400' },
             { label: 'Customers', val: kpis.activeCustomers, color: 'text-emerald-600 dark:text-emerald-400' },
             { label: 'Suppliers', val: kpis.activeSuppliers, color: 'text-amber-600 dark:text-amber-400' },
-          ].map(item => (
+          ].map((item) => (
             <div key={item.label} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-center card-shadow">
               <p className={`text-base font-black ${item.color}`}>{item.val}</p>
               <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium uppercase tracking-wider">{item.label}</p>
@@ -390,12 +362,12 @@ const kpis = useMemo(() => {
         </div>
       </div>
 
-      {/* ── Row 1: 6 KPI Cards ─────────────────────────────────────────────── */}
+      {/* ── Row 1: 6 KPI Cards (Full Figures) ──────────────────────────────── */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         <MetricCard
           title="YTD Revenue"
-          value={`Rs ${fmtK(kpis.totalRevenue)}`}
-          sub={`Jun: Rs ${fmtK(kpis.curMonth?.revenue)}`}
+          value={formatPKR(kpis.totalRevenue)}
+          sub={`Cur: ${formatPKR(kpis.curMonth?.revenue)}`}
           icon={DollarSign}
           color="indigo"
           trend={+pct(kpis.curMonth?.revenue, kpis.prevMonth?.revenue)}
@@ -404,7 +376,7 @@ const kpis = useMemo(() => {
         />
         <MetricCard
           title="Net Profit"
-          value={`Rs ${fmtK(kpis.totalProfit)}`}
+          value={formatPKR(kpis.totalProfit)}
           sub={`Margin: ${kpis.grossMargin}%`}
           icon={TrendingUp}
           color="emerald"
@@ -414,8 +386,8 @@ const kpis = useMemo(() => {
         />
         <MetricCard
           title="Total Expenses"
-          value={`Rs ${fmtK(kpis.totalExpenses)}`}
-          sub={`Jun: Rs ${fmtK(kpis.curMonth?.expenses)}`}
+          value={formatPKR(kpis.totalExpenses)}
+          sub={`Cur: ${formatPKR(kpis.curMonth?.expenses)}`}
           icon={Wallet}
           color="rose"
           trend={-pct(kpis.curMonth?.expenses, kpis.prevMonth?.expenses)}
@@ -424,8 +396,8 @@ const kpis = useMemo(() => {
         />
         <MetricCard
           title="Transactions"
-          value={kpis.totalTxns.toLocaleString()}
-          sub={`Avg: Rs ${fmtK(kpis.totalRevenue / kpis.totalTxns)} / txn`}
+          value={Number(kpis.totalTxns || 0).toLocaleString('en-PK')}
+          sub={`Avg: ${formatPKR(avgTxnAmount)} / txn`}
           icon={ShoppingCart}
           color="cyan"
           trend={+pct(kpis.curMonth?.transactions, kpis.prevMonth?.transactions)}
@@ -434,15 +406,15 @@ const kpis = useMemo(() => {
         />
         <MetricCard
           title="Receivables"
-          value={`${formatPKR(kpis.totalReceivable)}`}
-          sub={`${customers.filter(c => c.balance > 0).length} active debtors`}
+          value={formatPKR(kpis.totalReceivable)}
+          sub={`${customers.filter((c) => c.balance > 0).length} active debtors`}
           icon={CreditCard}
           color="amber"
           trend={-2.4}
         />
         <MetricCard
           title="Payables"
-          value={`${formatPKR(kpis.totalPayable)}`}
+          value={formatPKR(kpis.totalPayable)}
           sub={kpis.pendingPOs > 0 ? `${kpis.pendingPOs} pending orders` : 'No pending orders'}
           icon={Truck}
           color="violet"
@@ -452,8 +424,6 @@ const kpis = useMemo(() => {
 
       {/* ── Row 2: Main Revenue Chart (2/3) + Alerts (1/3) ──────────────── */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-
-        {/* Revenue & Profit + Forecast Chart */}
         <div className="xl:col-span-2 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -461,7 +431,7 @@ const kpis = useMemo(() => {
               <p className="text-[11px] text-slate-400 dark:text-slate-500">Jan 2026 – Dec 2026 (Q3–Q4 are AI projections)</p>
             </div>
             <div className="flex gap-1.5">
-              {['revenue', 'profit', 'expenses', 'transactions'].map(tab => (
+              {['revenue', 'profit', 'expenses', 'transactions'].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
@@ -491,7 +461,7 @@ const kpis = useMemo(() => {
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.08)" vertical={false} />
               <XAxis dataKey="month" stroke="#94a3b8" tick={{ fontSize: 10, fontWeight: 600 }} axisLine={false} tickLine={false} />
-              <YAxis stroke="#94a3b8" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={v => `${fmtK(v)}`} width={44} />
+              <YAxis stroke="#94a3b8" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${fmtK(v)}`} width={44} />
               <Tooltip content={<CustomTooltip />} />
               <ReferenceLine x="Jun" stroke="#6366f1" strokeDasharray="4 2" strokeWidth={1} label={{ value: 'TODAY', position: 'top', fontSize: 9, fill: '#6366f1', fontWeight: 700 }} />
               <Area type="monotone" dataKey="actual" stroke="#6366f1" fill="url(#gradRevenue)" strokeWidth={2.5} name="Revenue" dot={false} activeDot={{ r: 4, fill: '#6366f1' }} />
@@ -502,12 +472,11 @@ const kpis = useMemo(() => {
           </ResponsiveContainer>
         </div>
 
-        {/* Operational Alerts */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark flex flex-col">
           <SectionHeader
             icon={AlertCircle}
             title="Operational Alerts"
-            subtitle={`${alerts.filter(a => a.type === 'critical' || a.type === 'warning').length} action required`}
+            subtitle={`${alerts.filter((a) => a.type === 'critical' || a.type === 'warning').length} action required`}
             action={
               <button className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">View All</button>
             }
@@ -520,19 +489,15 @@ const kpis = useMemo(() => {
         </div>
       </div>
 
-      {/* ── Row 3: Inventory Health + Category Distribution ──────────────── */}
+      {/* ── Row 3: Weekly Sales + Category Distribution + Payment Breakdown ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-
-      {/* Dynamic Inventory Health Logic */}
-
-        {/* Weekly Sales Bar Chart */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <SectionHeader icon={BarChart3} title="Weekly Sales Volume" subtitle="Current week performance by day" />
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={weeklySales} margin={{ top: 0, right: 0, left: -10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.08)" vertical={false} />
               <XAxis dataKey="day" tick={{ fontSize: 10, fontWeight: 600 }} axisLine={false} tickLine={false} stroke="#94a3b8" />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} stroke="#94a3b8" tickFormatter={v => fmtK(v)} width={36} />
+              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} stroke="#94a3b8" tickFormatter={(v) => fmtK(v)} width={36} />
               <Tooltip content={<CustomTooltip />} />
               <Bar dataKey="sales" name="Sales" radius={[6, 6, 0, 0]} maxBarSize={32}>
                 {weeklySales.map((entry, index) => (
@@ -543,11 +508,10 @@ const kpis = useMemo(() => {
           </ResponsiveContainer>
         </div>
 
-        {/* Category Revenue Distribution */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <SectionHeader icon={Layers} title="Category Revenue Mix" subtitle="Top performing product categories" />
           <div className="space-y-2.5">
-            {topCategories.map((cat, i) => (
+            {topCategories.map((cat) => (
               <div key={cat.name} className="group">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 truncate max-w-[150px]">{cat.name}</span>
@@ -564,7 +528,6 @@ const kpis = useMemo(() => {
           </div>
         </div>
 
-        {/* Payment Method Distribution */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <SectionHeader icon={CreditCard} title="Payment Breakdown" subtitle="Revenue by payment method" />
           <div className="flex items-center gap-4">
@@ -594,13 +557,12 @@ const kpis = useMemo(() => {
                     <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">{p.name}</span>
                   </div>
                   <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                    {((p.value / totalPaymentValue) * 100).toFixed(0)}%
+                    {totalPaymentValue > 0 ? ((p.value / totalPaymentValue) * 100).toFixed(0) : 0}%
                   </span>
                 </div>
               ))}
             </div>
           </div>
-          {/* Total */}
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
             <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">Total Collected</span>
             <span className="text-sm font-black text-slate-800 dark:text-slate-100">{formatPKR(totalPaymentValue)}</span>
@@ -608,10 +570,8 @@ const kpis = useMemo(() => {
         </div>
       </div>
 
-      {/* ── Row 4: Branch Performance + Inventory Health + Top Products ─── */}
+      {/* ── Row 4: Branch Performance + Inventory Health ───────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-        {/* Branch Comparison Bar */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <SectionHeader
             icon={Building2}
@@ -622,7 +582,7 @@ const kpis = useMemo(() => {
             <BarChart data={branchData} margin={{ top: 5, right: 0, left: -10, bottom: 0 }} barGap={4}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.08)" vertical={false} />
               <XAxis dataKey="name" tick={{ fontSize: 10, fontWeight: 700 }} axisLine={false} tickLine={false} stroke="#94a3b8" />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} stroke="#94a3b8" tickFormatter={v => fmtK(v)} width={40} />
+              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} stroke="#94a3b8" tickFormatter={(v) => fmtK(v)} width={40} />
               <Tooltip content={<CustomTooltip />} />
               <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 600 }} />
               <Bar dataKey="Sales" fill="#6366f1" radius={[4, 4, 0, 0]} maxBarSize={28} />
@@ -631,32 +591,30 @@ const kpis = useMemo(() => {
             </BarChart>
           </ResponsiveContainer>
 
-          {/* Branch Summary Card (dynamic from real data) */}
           <div className="grid grid-cols-1 gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
             <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3">
               <div className="flex items-center gap-1.5 mb-2">
                 <Store size={12} className="text-indigo-500" />
                 <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">Karachi HQ</span>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 text-[10px]">
+              <div className="grid grid-cols-3 gap-2 text-[10px]">
                 <div>
                   <p className="text-slate-400 dark:text-slate-500">Revenue</p>
-                  <p className="font-bold text-slate-700 dark:text-slate-300">Rs {fmtK(kpis.totalRevenue)}</p>
+                  <p className="font-bold text-slate-700 dark:text-slate-300">{formatPKR(kpis.totalRevenue)}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 dark:text-slate-500">Expenses</p>
-                  <p className="font-bold text-slate-700 dark:text-slate-300">Rs {fmtK(kpis.totalExpenses)}</p>
+                  <p className="font-bold text-slate-700 dark:text-slate-300">{formatPKR(kpis.totalExpenses)}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 dark:text-slate-500">Profit</p>
-                  <p className="font-bold text-emerald-600 dark:text-emerald-400">Rs {fmtK(kpis.totalProfit)}</p>
+                  <p className="font-bold text-emerald-600 dark:text-emerald-400">{formatPKR(kpis.totalProfit)}</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Inventory Health Grid */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <SectionHeader
             icon={Package}
@@ -669,7 +627,6 @@ const kpis = useMemo(() => {
             }
           />
 
-          {/* Stock Level Donut */}
           <div className="flex items-center gap-6 mb-4">
             <ResponsiveContainer width={100} height={100}>
               <PieChart>
@@ -682,10 +639,10 @@ const kpis = useMemo(() => {
             </ResponsiveContainer>
             <div className="flex-1 space-y-2.5">
               {[
-                { label: 'In Stock', val: products.filter(p => p.stock > (p.minStock || 10)).length, color: 'bg-emerald-500', textColor: 'text-emerald-700 dark:text-emerald-400' },
+                { label: 'In Stock', val: products.filter((p) => p.stock > (p.minStock || 10)).length, color: 'bg-emerald-500', textColor: 'text-emerald-700 dark:text-emerald-400' },
                 { label: 'Low Stock', val: kpis.lowStock, color: 'bg-amber-400', textColor: 'text-amber-700 dark:text-amber-400' },
                 { label: 'Out of Stock', val: kpis.outStock, color: 'bg-rose-500', textColor: 'text-rose-700 dark:text-rose-400' },
-              ].map(s => (
+              ].map((s) => (
                 <div key={s.label} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className={`w-2.5 h-2.5 rounded-full ${s.color}`} />
@@ -697,21 +654,19 @@ const kpis = useMemo(() => {
             </div>
           </div>
 
-          {/* Low Stock Products Table */}
           {kpis.lowStock > 0 && (
             <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
               <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Critical Stock Items</p>
               <div className="space-y-1.5 max-h-40 overflow-y-auto">
                 {products
-                  .filter(p => p.stock <= (p.minStock || 10))
+                  .filter((p) => p.stock <= (p.minStock || 10))
                   .slice(0, 6)
-                  .map(p => {
-                    // FIX: Check if name/category are objects
-                    const nameDisplay = typeof p.name === 'object' ? (p.name?.name || "Unknown") : (p.name || "Unknown");
-                    const catDisplay = typeof p.category === 'object' ? (p.category?.name || "N/A") : (p.category || "N/A");
+                  .map((p) => {
+                    const nameDisplay = typeof p.name === 'object' ? (p.name?.name || 'Unknown') : (p.name || 'Unknown');
+                    const catDisplay = typeof p.category === 'object' ? (p.category?.name || 'N/A') : (p.category || 'N/A');
 
                     return (
-                      <div key={p.id || p.id} className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                      <div key={p._id || p.id} className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                         <div className="flex items-center gap-2">
                           <span className="text-base">{p.image || '📦'}</span>
                           <div>
@@ -732,7 +687,6 @@ const kpis = useMemo(() => {
             </div>
           )}
 
-          {/* Inventory Value KPI */}
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-3">
             <div className="bg-indigo-50 dark:bg-indigo-950/20 rounded-xl p-3">
               <p className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-1">Stock Value</p>
@@ -763,8 +717,8 @@ const kpis = useMemo(() => {
           },
           {
             title: 'Sales Velocity',
-            value: `${fmtK(kpis.curMonth?.transactions)} txn/mo`,
-            sub: 'Avg monthly transactions',
+            value: `${Number(kpis.curMonth?.transactions || 0).toLocaleString('en-PK')} txn/mo`,
+            sub: 'Current month transactions',
             icon: Zap,
             color: 'from-amber-500 to-orange-600',
             textColor: 'text-amber-100',
@@ -794,7 +748,7 @@ const kpis = useMemo(() => {
                 <card.icon size={18} className="opacity-80" />
                 <ShieldCheck size={12} className="opacity-50" />
               </div>
-              <h3 className={`text-xl font-black tracking-tight mb-1`}>{card.value}</h3>
+              <h3 className="text-xl font-black tracking-tight mb-1">{card.value}</h3>
               <p className="text-[10px] font-bold opacity-80 uppercase tracking-wider">{card.title}</p>
               <p className={`text-[10px] ${card.textColor} opacity-70 mt-0.5`}>{card.sub}</p>
             </div>
@@ -804,17 +758,15 @@ const kpis = useMemo(() => {
 
       {/* ── Row 6: Recent Purchases + Top Customers ───────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-        {/* Recent Purchase Orders */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <SectionHeader
             icon={Truck}
             title="Recent Purchase Orders"
-            subtitle={`${kpis.pendingPOs} pending, ${purchases.filter(p => p.status === 'Received').length} received`}
+            subtitle={`${kpis.pendingPOs} pending, ${purchases.filter((p) => p.status === 'Received').length} received`}
             action={<span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">View All →</span>}
           />
           <div className="space-y-2 max-h-56 overflow-y-auto">
-            {purchases.slice(0, 6).map(po => {
+            {purchases.slice(0, 6).map((po) => {
               const statusCfg = {
                 'Received': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400',
                 'Pending': 'bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400',
@@ -847,12 +799,11 @@ const kpis = useMemo(() => {
           </div>
         </div>
 
-        {/* Top Customers by Spend */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <SectionHeader
             icon={Users}
             title="Top Customers by Revenue"
-            subtitle={`${kpis.activeCustomers} active · ${customers.filter(c => c.isKhata).length} khata accounts`}
+            subtitle={`${kpis.activeCustomers} active · ${customers.filter((c) => c.isKhata).length} khata accounts`}
           />
           <div className="space-y-2 max-h-56 overflow-y-auto">
             {[...customers]
@@ -886,8 +837,6 @@ const kpis = useMemo(() => {
 
       {/* ── Row 7: Supplier Ledger + Activity Feed ────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-        {/* Active Suppliers */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <SectionHeader
             icon={Truck}
@@ -895,7 +844,7 @@ const kpis = useMemo(() => {
             subtitle={`Total payable: ${formatPKR(kpis.totalPayable)}`}
           />
           <div className="space-y-2 max-h-56 overflow-y-auto">
-            {suppliers.slice(0, 6).map(s => (
+            {suppliers.slice(0, 6).map((s) => (
               <div key={s._id || s.id} className="flex items-center justify-between py-2 px-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 bg-amber-50 dark:bg-amber-950/20 rounded-lg">
@@ -911,7 +860,7 @@ const kpis = useMemo(() => {
                     {s.balance > 0 ? `Due: ${formatPKR(s.balance)}` : '✓ Settled'}
                   </p>
                   <div className="flex items-center justify-end gap-0.5 mt-0.5">
-                    {[1, 2, 3, 4, 5].map(star => (
+                    {[1, 2, 3, 4, 5].map((star) => (
                       <Star key={star} size={8} className={star <= (s.rating || 5) ? 'text-amber-400 fill-amber-400' : 'text-slate-200 dark:text-slate-700'} />
                     ))}
                   </div>
@@ -924,7 +873,6 @@ const kpis = useMemo(() => {
           </div>
         </div>
 
-        {/* System Activity Feed - DYNAMIC from real transactions */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 card-shadow dark:card-shadow-dark">
           <SectionHeader icon={Activity} title="Live Activity Feed" subtitle={`${recentTransactions.length} recent transactions`} />
           <div className="space-y-3 max-h-56 overflow-y-auto">
@@ -936,7 +884,7 @@ const kpis = useMemo(() => {
                 <div className="flex-1 min-w-0">
                   <p className="text-[11px] font-bold text-slate-700 dark:text-slate-300">POS Sale — {txn.id}</p>
                   <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
-                    Rs {(txn.total || 0).toLocaleString()} · {txn.paymentType} · {txn.customer || 'Walk-In'} · {txn.branch || 'HQ'}
+                    {formatPKR(txn.total || 0)} · {txn.paymentType} · {txn.customer || 'Walk-In'} · {txn.branch || 'HQ'}
                   </p>
                 </div>
                 <span className="text-[10px] text-slate-400 dark:text-slate-500 shrink-0 font-medium">{txn.time || txn.date}</span>

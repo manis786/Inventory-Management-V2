@@ -80,9 +80,12 @@ export function DailyCashRegister({
       setLoading(true);
       setErrorMsg('');
       try {
-        const res = await axios.get(`${API_BASE_URL}/reports/daily-cash-register`, {
-          params: { date: reportDate, openingCash }
-        });
+        const res = await axios.get(
+          `${API_BASE_URL}/operations-reports/daily-cash-register`,
+          {
+            params: { date: reportDate, openingCash }
+          }
+        );
 
         if (!active) return;
 
@@ -96,6 +99,9 @@ export function DailyCashRegister({
         }
       } catch (err) {
         if (!active) return;
+        setErrorMsg(
+          err.response?.data?.message || err.message || 'API error, showing local fallback.'
+        );
         setRows(buildLocalRegister());
       } finally {
         if (active) setLoading(false);
