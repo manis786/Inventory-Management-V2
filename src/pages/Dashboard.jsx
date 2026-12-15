@@ -24,6 +24,27 @@ const fmtK = (n) => {
 
 const pct = (a, b) => (b ? (((a - b) / b) * 100).toFixed(1) : '0.0');
 
+const getAuthHeaders = () => {
+  const token =
+    localStorage.getItem('token') ||
+    localStorage.getItem('authToken') ||
+    localStorage.getItem('accessToken') ||
+    sessionStorage.getItem('token');
+
+  const headers = {
+    'Content-Type': 'application/json'
+  };
+
+  if (token) {
+    const cleanToken = String(token).replace(/^Bearer\s+/i, '').trim();
+    if (cleanToken && cleanToken !== 'null' && cleanToken !== 'undefined') {
+      headers.Authorization = `Bearer ${cleanToken}`;
+    }
+  }
+
+  return headers;
+};
+
 // ─── Mini Spark Line ─────────────────────────────────────────────────────────
 const SparkLine = ({ data, color = '#6366f1', dataKey = 'value' }) => (
   <ResponsiveContainer width="100%" height={44}>
@@ -167,7 +188,9 @@ export function Dashboard() {
 
     const getDashboardData = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/dashboard/summary`);
+        const res = await fetch(`${API_BASE_URL}/dashboard/summary`, {
+          headers: getAuthHeaders()
+        });
         if (!res.ok) {
           throw new Error(`Server error: ${res.status}`);
         }

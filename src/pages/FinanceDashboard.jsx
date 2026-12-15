@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell 
+import { BankReconciliationModal, BankReconciliationWidget } from '../components/modal/BankReconciliationModal';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell
 } from 'recharts';
-import { 
-  ArrowUpCircle, ArrowDownCircle, Landmark, Wallet, 
-  RefreshCw, Download, CreditCard, FileText, Plus 
+import {
+  ArrowUpCircle, ArrowDownCircle, Landmark, Wallet,
+  Download, CreditCard, FileText
 } from 'lucide-react';
 
 import axios from 'axios';
 import { API_BASE_URL } from '../config/api';
 
 // Apne alag se banaye hue components import kar liye
-import ReceivePaymentForm from '../components/ui/ReceivePaymentForm'; 
+import ReceivePaymentForm from '../components/ui/ReceivePaymentForm';
 import VoucherForm from '../components/ui/VoucherForm';
 
 const iconMap = {
@@ -21,10 +22,24 @@ const iconMap = {
   'Bank Balance': Landmark
 };
 
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token');
+  if (!token) return {};
+  const cleanToken = String(token).replace(/^Bearer\s+/i, '').trim();
+  if (!cleanToken || cleanToken === 'null' || cleanToken === 'undefined') return {};
+  return { Authorization: `Bearer ${cleanToken}` };
+};
+
 export const FinanceDashboard = () => {
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [showVoucherForm, setShowVoucherForm] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // Bank Reconciliation state
+  const [reconOpen, setReconOpen] = useState(false);
+  const [reconAccountId, setReconAccountId] = useState('');
+  const [reconRefreshKey, setReconRefreshKey] = useState(0);
+
   const [stats, setStats] = useState([
     { label: 'Receivables', value: 'Rs 0', icon: ArrowUpCircle, color: 'text-emerald-600' },
     { label: 'Payables', value: 'Rs 0', icon: ArrowDownCircle, color: 'text-rose-600' },
@@ -40,7 +55,9 @@ export const FinanceDashboard = () => {
   const fetchSummary = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`${API_BASE_URL}/reports/finance-summary`);
+      const res = await axios.get(`${API_BASE_URL}/reports/finance-summary`, {
+        headers: getAuthHeaders()
+      });
       if (res.data?.success && res.data?.data) {
         const d = res.data.data;
         if (d.stats) {
@@ -71,11 +88,11 @@ export const FinanceDashboard = () => {
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-2xl font-black text-slate-800">Financial Overview</h1>
-          <p className="text-slate-500 text-sm">Welcome back, check your real-time ERP status[cite: 1].</p>
+          <p className="text-slate-500 text-sm">Welcome back, check your real-time ERP status.</p>
         </div>
         <div className="flex items-center gap-3">
           {/* Voucher Entry Toggle Button */}
-          <button 
+          <button
             onClick={() => { setShowVoucherForm(!showVoucherForm); setShowPaymentForm(false); }}
             className="flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700 transition"
           >
@@ -83,7 +100,7 @@ export const FinanceDashboard = () => {
           </button>
 
           {/* Receive Payment Toggle Button */}
-          <button 
+          <button
             onClick={() => { setShowPaymentForm(!showPaymentForm); setShowVoucherForm(false); }}
             className="flex items-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-emerald-700 transition"
           >
@@ -140,27 +157,28 @@ export const FinanceDashboard = () => {
           </ResponsiveContainer>
         </div>
 
-        {/* Bank Reconciliation */}
-        <div className="col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-          <div className="flex justify-between items-center mb-6">
-            <h3 className="font-bold text-slate-800 flex items-center gap-2"><RefreshCw size={18}/> Bank Reconciliation</h3>
-            <span className="text-[10px] bg-amber-100 text-amber-700 px-3 py-1 rounded-full font-bold">1 Item Pending</span>
-          </div>
-          <table className="w-full text-sm">
-            <thead className="text-slate-400 text-left border-b">
-              <tr><th className="pb-4">Bank Account</th><th className="pb-4">Book Bal</th><th className="pb-4">Bank Bal</th><th className="pb-4 text-center">Status</th></tr>
-            </thead>
-            <tbody>
-              <tr className="border-b last:border-0">
-                <td className="py-5 font-bold">HBL Main</td>
-                <td className="py-5">Rs 450,000</td>
-                <td className="py-5 text-rose-600 font-bold">Rs 442,000</td>
-                <td className="py-5 text-center"><span className="text-rose-600 font-bold">Not Reconciled</span></td>
-              </tr>
-            </tbody>
-          </table>
+        {/* Clickable Bank Reconciliation Widget */}
+        <div className="col-span-2">
+          <BankReconciliationWidget
+            key={reconRefreshKey}
+            onOpenAccount={(accountId) => {
+              setReconAccountId(accountId);
+              setReconOpen(true);
+            }}
+          />
         </div>
       </div>
+
+      {/* Bank Reconciliation Modal */}
+      <BankReconciliationModal
+        isOpen={reconOpen}
+        initialAccountId={reconAccountId}
+        onClose={() => setReconOpen(false)}
+        onReconciled={() => {
+          setReconRefreshKey((k) => k + 1);
+          fetchSummary();
+        }}
+      />
     </div>
   );
 };
