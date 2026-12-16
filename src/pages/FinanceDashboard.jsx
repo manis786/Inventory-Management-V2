@@ -13,6 +13,7 @@ import { API_BASE_URL } from '../config/api';
 
 // Apne alag se banaye hue components import kar liye
 import ReceivePaymentForm from '../components/ui/ReceivePaymentForm';
+import PaySupplierForm from '../components/ui/PaySupplierForm';
 import VoucherForm from '../components/ui/VoucherForm';
 
 const iconMap = {
@@ -32,6 +33,7 @@ const getAuthHeaders = () => {
 
 export const FinanceDashboard = () => {
   const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [showSupplierPaymentForm, setShowSupplierPaymentForm] = useState(false);
   const [showVoucherForm, setShowVoucherForm] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -90,10 +92,14 @@ export const FinanceDashboard = () => {
           <h1 className="text-2xl font-black text-slate-800">Financial Overview</h1>
           <p className="text-slate-500 text-sm">Welcome back, check your real-time ERP status.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           {/* Voucher Entry Toggle Button */}
           <button
-            onClick={() => { setShowVoucherForm(!showVoucherForm); setShowPaymentForm(false); }}
+            onClick={() => {
+              setShowVoucherForm(!showVoucherForm);
+              setShowPaymentForm(false);
+              setShowSupplierPaymentForm(false);
+            }}
             className="flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700 transition"
           >
             <FileText size={16} /> {showVoucherForm ? 'Close Voucher Form' : 'New Voucher Entry'}
@@ -101,10 +107,26 @@ export const FinanceDashboard = () => {
 
           {/* Receive Payment Toggle Button */}
           <button
-            onClick={() => { setShowPaymentForm(!showPaymentForm); setShowVoucherForm(false); }}
+            onClick={() => {
+              setShowPaymentForm(!showPaymentForm);
+              setShowVoucherForm(false);
+              setShowSupplierPaymentForm(false);
+            }}
             className="flex items-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-emerald-700 transition"
           >
             <CreditCard size={16} /> {showPaymentForm ? 'Close Payment Form' : 'Receive Payment'}
+          </button>
+
+          {/* Pay Supplier Toggle Button */}
+          <button
+            onClick={() => {
+              setShowSupplierPaymentForm(!showSupplierPaymentForm);
+              setShowPaymentForm(false);
+              setShowVoucherForm(false);
+            }}
+            className="flex items-center gap-2 bg-rose-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-rose-700 transition"
+          >
+            <CreditCard size={16} /> {showSupplierPaymentForm ? 'Close Supplier Payment' : 'Pay Supplier'}
           </button>
 
           <button className="flex items-center gap-2 bg-slate-800 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-900 transition">
@@ -124,6 +146,13 @@ export const FinanceDashboard = () => {
       {showPaymentForm && (
         <div className="mb-8 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
           <ReceivePaymentForm />
+        </div>
+      )}
+
+      {/* Pay Supplier Section */}
+      {showSupplierPaymentForm && (
+        <div className="mb-8 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+          <PaySupplierForm />
         </div>
       )}
 

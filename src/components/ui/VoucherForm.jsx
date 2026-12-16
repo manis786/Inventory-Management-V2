@@ -8,7 +8,7 @@ const VoucherForm = () => {
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
     const [narration, setNarration] = useState('');
     const [accounts, setAccounts] = useState([]);
-    
+
     const [items, setItems] = useState([
         { account: '', searchInput: '', isOpen: false, selectedIndex: 0, debit: 0, credit: 0, narration: '' },
         { account: '', searchInput: '', isOpen: false, selectedIndex: 0, debit: 0, credit: 0, narration: '' }
@@ -39,13 +39,13 @@ const VoucherForm = () => {
                 const res = await axios.get(`${API_BASE_URL}/finance/COA`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
-                
+
                 const rawData = res.data.data || res.data;
-                
+
                 const extractPostingAccounts = (accountsList) => {
                     let postingAccs = [];
                     accountsList.forEach(acc => {
-                        if (acc.level === 3 && !acc.isGroup) {
+                        if (acc.level === 4 && !acc.isGroup) {
                             postingAccs.push(acc);
                         }
                         if (acc.children && acc.children.length > 0) {
@@ -118,7 +118,7 @@ const VoucherForm = () => {
                 headers: { Authorization: `Bearer ${token}` }
             });
             alert(res.data.message || "Voucher created successfully!");
-            
+
             const nextRes = await axios.get(`${API_BASE_URL}/vouchers/next-number/${voucherType}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -144,8 +144,8 @@ const VoucherForm = () => {
                 <div className="grid grid-cols-3 gap-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Voucher Type</label>
-                        <select 
-                            value={voucherType} 
+                        <select
+                            value={voucherType}
                             onChange={(e) => setVoucherType(e.target.value)}
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"
                         >
@@ -158,9 +158,9 @@ const VoucherForm = () => {
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Voucher Number</label>
-                        <input 
-                            type="text" 
-                            value={voucherNumber} 
+                        <input
+                            type="text"
+                            value={voucherNumber}
                             onChange={(e) => setVoucherNumber(e.target.value)}
                             required
                             readOnly
@@ -169,9 +169,9 @@ const VoucherForm = () => {
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Date</label>
-                        <input 
-                            type="date" 
-                            value={date} 
+                        <input
+                            type="date"
+                            value={date}
                             onChange={(e) => setDate(e.target.value)}
                             required
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"
@@ -181,9 +181,9 @@ const VoucherForm = () => {
 
                 <div>
                     <label className="block text-sm font-medium text-gray-700">General Narration</label>
-                    <input 
-                        type="text" 
-                        value={narration} 
+                    <input
+                        type="text"
+                        value={narration}
                         onChange={(e) => setNarration(e.target.value)}
                         placeholder="Overall voucher description..."
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"
@@ -203,7 +203,7 @@ const VoucherForm = () => {
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
                             {items.map((item, index) => {
-                                const filteredAccounts = accounts.filter(acc => 
+                                const filteredAccounts = accounts.filter(acc =>
                                     acc.name.toLowerCase().includes((item.searchInput || '').toLowerCase()) ||
                                     acc.code.includes(item.searchInput || '')
                                 );
@@ -211,7 +211,7 @@ const VoucherForm = () => {
                                 return (
                                     <tr key={index} className="relative">
                                         <td className="px-2 py-2 relative">
-                                            <input 
+                                            <input
                                                 type="text"
                                                 value={item.searchInput}
                                                 placeholder="Type to search account..."
@@ -251,7 +251,7 @@ const VoucherForm = () => {
                                                 <div className="absolute z-50 left-2 right-2 mt-1 bg-white border border-gray-300 rounded shadow-lg max-h-48 overflow-y-auto">
                                                     {filteredAccounts.length > 0 ? (
                                                         filteredAccounts.map((acc, accIdx) => (
-                                                            <div 
+                                                            <div
                                                                 key={acc._id}
                                                                 onMouseDown={() => selectAccount(index, acc)}
                                                                 className={`p-2 text-sm cursor-pointer border-b last:border-0 flex justify-between ${
@@ -269,27 +269,27 @@ const VoucherForm = () => {
                                             )}
                                         </td>
                                         <td className="px-2 py-2">
-                                            <input 
-                                                type="number" 
-                                                value={item.debit} 
+                                            <input
+                                                type="number"
+                                                value={item.debit}
                                                 onChange={(e) => handleItemChange(index, 'debit', e.target.value)}
                                                 className="w-full border rounded p-1 text-sm"
                                                 min="0"
                                             />
                                         </td>
                                         <td className="px-2 py-2">
-                                            <input 
-                                                type="number" 
-                                                value={item.credit} 
+                                            <input
+                                                type="number"
+                                                value={item.credit}
                                                 onChange={(e) => handleItemChange(index, 'credit', e.target.value)}
                                                 className="w-full border rounded p-1 text-sm"
                                                 min="0"
                                             />
                                         </td>
                                         <td className="px-2 py-2">
-                                            <input 
-                                                type="text" 
-                                                value={item.narration} 
+                                            <input
+                                                type="text"
+                                                value={item.narration}
                                                 onChange={(e) => handleItemChange(index, 'narration', e.target.value)}
                                                 className="w-full border rounded p-1 text-sm"
                                                 placeholder="Line memo"
@@ -297,8 +297,8 @@ const VoucherForm = () => {
                                         </td>
                                         <td className="px-2 py-2 text-center">
                                             {items.length > 2 && (
-                                                <button 
-                                                    type="button" 
+                                                <button
+                                                    type="button"
                                                     onClick={() => removeRow(index)}
                                                     className="text-red-600 hover:text-red-900 font-bold"
                                                 >
@@ -311,9 +311,9 @@ const VoucherForm = () => {
                             })}
                         </tbody>
                     </table>
-                    <button 
-                        type="button" 
-                        onClick={addRow} 
+                    <button
+                        type="button"
+                        onClick={addRow}
                         className="mt-2 px-3 py-1 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300"
                     >
                         + Add Line
@@ -329,8 +329,8 @@ const VoucherForm = () => {
                         {!isBalanced && (
                             <span className="text-red-500 text-sm mr-4 font-medium">⚠️ Debits & Credits must match!</span>
                         )}
-                        <button 
-                            type="submit" 
+                        <button
+                            type="submit"
                             disabled={!isBalanced}
                             className={`px-4 py-2 rounded text-white font-medium ${isBalanced ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed'}`}
                         >

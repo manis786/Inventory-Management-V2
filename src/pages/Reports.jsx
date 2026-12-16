@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../config/api';
 import { useApp } from '../context/AppContext';
-import { API_BASE_URL } from '../config/api';
 import { Table } from '../components/ui/Table';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent } from '../components/ui/Card';
@@ -44,16 +43,16 @@ export function Reports() {
   const [branchFilter, setBranchFilter] = useState('ALL');
 
   const defaultAccounts = [
-    { _id: "ACC01", code: "ACC01", name: "Cash in Hand", type: "Asset" },
-    { _id: "ACC02", code: "ACC02", name: "HBL Current Account", type: "Asset" },
-    { _id: "ACC03", code: "ACC03", name: "Meezan Business Account", type: "Asset" },
-    { _id: "ACC04", code: "ACC04", name: "Accounts Receivable", type: "Asset" },
-    { _id: "ACC05", code: "ACC05", name: "Accounts Payable", type: "Liability" },
-    { _id: "ACC06", code: "ACC06", name: "Operating Expenses (OPEX)", type: "Expense" }
+    { _id: '1110-001', code: '1110-001', name: 'Petty Cash / Cash in Hand', type: 'Asset' },
+    { _id: '1110-002', code: '1110-002', name: 'Checking Acct', type: 'Asset' },
+    { _id: '1110-003', code: '1110-003', name: 'Savings Account', type: 'Asset' },
+    { _id: '1210-001', code: '1210-001', name: 'Accounts Receivable', type: 'Asset' },
+    { _id: '2110-001', code: '2110-001', name: 'Accounts Payable', type: 'Liability' },
+    { _id: '5210-006', code: '5210-006', name: 'Rent & Lease Expense', type: 'Expense' }
   ];
 
   const [accounts, setAccounts] = useState(defaultAccounts);
-  const [activeAccountId, setActiveAccountId] = useState("ACC01");
+  const [activeAccountId, setActiveAccountId] = useState('1110-001');
   const [ledgerLoading, setLedgerLoading] = useState(false);
   const [ledgerData, setLedgerData] = useState({
     rows: [],
@@ -66,13 +65,13 @@ export function Reports() {
   useEffect(() => {
     const fetchAccounts = async () => {
       try {
-        const res = await axios.get(`${API_BASE_URL}/finance/COA/posting-accounts`);
+        const res = await api.get('/finance/coa/posting-accounts');
         if (res.data?.success && Array.isArray(res.data?.data) && res.data.data.length > 0) {
           setAccounts(res.data.data);
           setActiveAccountId(res.data.data[0]._id || res.data.data[0].code);
         }
       } catch (err) {
-        console.warn("Could not fetch posting accounts, using local fallbacks:", err.message);
+        console.warn('Could not fetch posting accounts, using local fallbacks:', err.message);
       }
     };
     fetchAccounts();
@@ -81,7 +80,7 @@ export function Reports() {
   const fetchLedger = async () => {
     setLedgerLoading(true);
     try {
-      const res = await axios.get(`${API_BASE_URL}/reports/general-ledger`, {
+      const res = await api.get('/reports/general-ledger', {
         params: {
           accountId: activeAccountId,
           startDate,
@@ -105,7 +104,7 @@ export function Reports() {
       }
       generateLocalLedgerFallback();
     } catch (err) {
-      console.warn("Backend Ledger call failed, rendering local ledger fallback:", err.message);
+      console.warn('Backend Ledger call failed, rendering local ledger fallback:', err.message);
       generateLocalLedgerFallback();
     } finally {
       setLedgerLoading(false);
@@ -114,38 +113,38 @@ export function Reports() {
 
   const generateLocalLedgerFallback = () => {
     let ledgerEntries = [];
-    const txns = transactions.filter(t => branchFilter === 'ALL' || t.branch === branchFilter);
-    const exps = (expenses || []).filter(e => branchFilter === 'ALL' || e.branch === branchFilter);
+    const txns = transactions.filter((t) => branchFilter === 'ALL' || t.branch === branchFilter);
+    const exps = (expenses || []).filter((e) => branchFilter === 'ALL' || e.branch === branchFilter);
 
-    txns.forEach(t => {
+    txns.forEach((t) => {
       ledgerEntries.push({
         id: `TXN-${t.id || t._id}`,
         date: t.date || today,
         ref: `POS #${t.id || t._id}`,
         description: `Retail POS Sale: ${t.branch || 'Main Branch'}`,
-        accountName: 'Sales Revenue',
-        accountCode: '4001',
+        accountName: 'Merchandise Sales',
+        accountCode: '4110-007',
         debit: t.paymentMethod === 'Cash' ? t.total : 0,
         credit: t.paymentMethod !== 'Cash' ? t.total : 0
       });
     });
 
-    exps.forEach(e => {
+    exps.forEach((e) => {
       ledgerEntries.push({
         id: `EXP-${e.id || e._id}`,
         date: e.date || today,
         ref: `VOUCHER #${e.id || e._id}`,
         description: `${e.title || 'Expense'} (${e.category || 'General'})`,
-        accountName: 'Operating Expense',
-        accountCode: '5200',
+        accountName: 'Rent & Lease Expense',
+        accountCode: '5210-006',
         debit: 0,
         credit: Number(e.amount || 0)
       });
     });
 
     let running = 0;
-    const rows = ledgerEntries.map(entry => {
-      running += (entry.debit - entry.credit);
+    const rows = ledgerEntries.map((entry) => {
+      running += entry.debit - entry.credit;
       return { ...entry, balance: running };
     });
 
@@ -165,7 +164,7 @@ export function Reports() {
   }, [activeTab, activeAccountId, startDate, endDate, branchFilter]);
 
   const selectedAccount =
-    accounts.find(a => (a._id === activeAccountId || a.code === activeAccountId)) ||
+    accounts.find((a) => a._id === activeAccountId || a.code === activeAccountId) ||
     accounts[0] ||
     { code: 'ACC', name: 'Account', type: 'General' };
 
@@ -181,8 +180,8 @@ export function Reports() {
     { key: 'ref', label: 'Ref / Voucher ID', className: 'font-mono text-xs text-slate-500', render: (row) => row.ref || row.referenceId || row.id },
     { key: 'description', label: 'Narration / Description', render: (row) => <span className="text-xs text-slate-700 dark:text-slate-200">{row.description}</span> },
     { key: 'accountName', label: 'Account Head', render: (row) => <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{row.accountName || selectedAccount.name}</span> },
-    { key: 'debit', label: 'Debit (Dr)', className: 'text-right font-semibold text-emerald-600 text-xs', render: (row) => row.debit > 0 ? formatPKR(row.debit) : <span className="text-slate-300">-</span> },
-    { key: 'credit', label: 'Credit (Cr)', className: 'text-right font-semibold text-rose-600 text-xs', render: (row) => row.credit > 0 ? formatPKR(row.credit) : <span className="text-slate-300">-</span> },
+    { key: 'debit', label: 'Debit (Dr)', className: 'text-right font-semibold text-emerald-600 text-xs', render: (row) => (row.debit > 0 ? formatPKR(row.debit) : <span className="text-slate-300">-</span>) },
+    { key: 'credit', label: 'Credit (Cr)', className: 'text-right font-semibold text-rose-600 text-xs', render: (row) => (row.credit > 0 ? formatPKR(row.credit) : <span className="text-slate-300">-</span>) },
     {
       key: 'balance',
       label: 'Balance',
@@ -243,7 +242,7 @@ export function Reports() {
                 className="h-10 text-xs border-slate-200 font-bold text-indigo-600 bg-white dark:bg-slate-900 focus:ring-0"
               >
                 <option value="ALL">All General Accounts</option>
-                {accounts.map(acc => (
+                {accounts.map((acc) => (
                   <option key={acc._id || acc.code} value={acc._id || acc.code}>
                     {acc.code} - {acc.name} ({acc.type})
                   </option>

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import { API_BASE_URL } from '../../config/api';
+import api from '../../config/api';
 import { Card, CardContent } from './Card';
 import { Input } from './Input';
 import { formatPKR, formatDate } from '../../data/store';
@@ -51,7 +50,7 @@ export function ProfitAndLoss({
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await axios.get(`${API_BASE_URL}/reports/profitAndloss`, {
+      const res = await api.get('/reports/profitAndloss', {
         params: {
           fromDate,
           toDate,
@@ -124,7 +123,7 @@ export function ProfitAndLoss({
       const isHeader = row.rowType === 'HEADER';
       const isSubtotal = row.rowType === 'SUBTOTAL';
       const indentClass =
-        row.depth === 2 ? 'pl-8' : row.depth === 1 ? 'pl-5' : 'pl-3';
+        row.depth >= 3 ? 'pl-11' : row.depth === 2 ? 'pl-8' : row.depth === 1 ? 'pl-5' : 'pl-3';
 
       if (isHeader) {
         return (
