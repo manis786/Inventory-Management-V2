@@ -260,7 +260,10 @@ export function Dashboard() {
     const lowStock = Array.isArray(products) ? products.filter((p) => p.stock > 0 && p.stock <= (p.minStock || 10)).length : 0;
     const outStock = Array.isArray(products) ? products.filter((p) => p.stock === 0).length : 0;
 
-    const totalPayable = calculateTotal(purchases, 'approved');
+    const totalPayable =
+      Array.isArray(suppliers) && suppliers.length > 0
+        ? suppliers.reduce((sum, s) => sum + Number(s.balance || 0), 0)
+        : calculateTotal(purchases, 'approved');
     const totalReceivable = calculateTotal(sales, 'approved');
     const grossMargin = totalRevenue > 0 ? ((totalProfit / totalRevenue) * 100).toFixed(1) : '0';
 
