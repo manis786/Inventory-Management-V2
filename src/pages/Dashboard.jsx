@@ -367,7 +367,7 @@ export function Dashboard() {
             </span>
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-slate-800 dark:text-slate-100 tracking-tight">
-            Enterprise Command Center
+            XPRESS MART Dashboard
           </h1>
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
             MartPro Supermart · Karachi HQ · {currentTime.toLocaleDateString('en-PK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
@@ -925,7 +925,7 @@ export function Dashboard() {
       {/* ── Footer ────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between py-2 px-1 border-t border-slate-200 dark:border-slate-800">
         <p className="text-[10px] text-slate-400 dark:text-slate-600 font-medium">
-          MartPro ERP v2.0 · Data refreshes every 60 seconds · Last sync: {currentTime.toLocaleTimeString('en-PK')}
+          MartPro ERP v2.9 · Data refreshes every 60 seconds · Last sync: {currentTime.toLocaleTimeString('en-PK')}
         </p>
         <div className="flex items-center gap-1.5 text-[10px] text-emerald-600 dark:text-emerald-500 font-bold">
           <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />

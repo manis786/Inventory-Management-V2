@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { Select } from '../components/ui/Select';
 import {
   Save,
   RotateCcw,
@@ -11,7 +10,6 @@ import {
   Percent,
   MapPin,
   HelpCircle,
-  ToggleLeft,
   Sun,
   Moon,
   Palette
@@ -21,6 +19,7 @@ export function Settings() {
   const {
     storeSettings,
     cartTaxPercent,
+    setCartTaxPercent,
     saveStoreSettings,
     addToast,
     theme,
@@ -28,23 +27,24 @@ export function Settings() {
   } = useApp();
 
   // Local Form state
-  const [storeName, setStoreName] = useState(storeSettings.name || '');
-  const [storeTagline, setStoreTagline] = useState(storeSettings.tagline || '');
-  const [storeOwner, setStoreOwner] = useState(storeSettings.owner || '');
-  const [storeAddress, setStoreAddress] = useState(storeSettings.address || '');
-  const [storePhone, setStorePhone] = useState(storeSettings.phone || '');
-  const [storeEmail, setStoreEmail] = useState(storeSettings.email || '');
+  const [storeName, setStoreName] = useState(storeSettings?.name || '');
+  const [storeTagline, setStoreTagline] = useState(storeSettings?.tagline || '');
+  const [storeOwner, setStoreOwner] = useState(storeSettings?.owner || '');
+  const [storeNtn, setStoreNtn] = useState(storeSettings?.ntn || '');
+  const [storeAddress, setStoreAddress] = useState(storeSettings?.address || '');
+  const [storePhone, setStorePhone] = useState(storeSettings?.phone || '');
+  const [storeEmail, setStoreEmail] = useState(storeSettings?.email || '');
   const [saving, setSaving] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (storeSettings) {
-      if (storeSettings.name) setStoreName(storeSettings.name);
-      if (storeSettings.tagline) setStoreTagline(storeSettings.tagline);
-      if (storeSettings.owner) setStoreOwner(storeSettings.owner);
-      if (storeSettings.address) setStoreAddress(storeSettings.address);
-      if (storeSettings.phone) setStorePhone(storeSettings.phone);
-      if (storeSettings.email) setStoreEmail(storeSettings.email);
-      if (storeSettings.ntn) setStoreNtn(storeSettings.ntn);
+      if (storeSettings.name !== undefined) setStoreName(storeSettings.name || '');
+      if (storeSettings.tagline !== undefined) setStoreTagline(storeSettings.tagline || '');
+      if (storeSettings.owner !== undefined) setStoreOwner(storeSettings.owner || '');
+      if (storeSettings.ntn !== undefined) setStoreNtn(storeSettings.ntn || '');
+      if (storeSettings.address !== undefined) setStoreAddress(storeSettings.address || '');
+      if (storeSettings.phone !== undefined) setStorePhone(storeSettings.phone || '');
+      if (storeSettings.email !== undefined) setStoreEmail(storeSettings.email || '');
     }
   }, [storeSettings]);
 
@@ -57,11 +57,11 @@ export function Settings() {
         name: storeName,
         tagline: storeTagline,
         owner: storeOwner,
+        ntn: storeNtn,
         address: storeAddress,
         phone: storePhone,
         email: storeEmail,
-        ntn: storeNtn,
-        branches: storeSettings.branches || [],
+        branches: storeSettings?.branches || [],
         cartTaxPercent: cartTaxPercent
       });
     } catch (err) {
@@ -73,13 +73,15 @@ export function Settings() {
 
   // Handle factory reset simulation
   const handleResetData = () => {
-    if (confirm('Warning! This will clear all added products, expenses, transactions, and reset the dashboard state to default factory levels. Proceed?')) {
-      addToast('Resetting database local state...', 'info');
+    if (window.confirm('Warning! This will clear all added products, expenses, transactions, and reset the dashboard state to default factory levels. Proceed?')) {
+      addToast?.('Resetting database local state...', 'info');
       setTimeout(() => {
         window.location.reload();
       }, 500);
     }
   };
+
+  const branches = Array.isArray(storeSettings?.branches) ? storeSettings.branches : [];
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto animate-fade-in">
@@ -99,7 +101,7 @@ export function Settings() {
         {/* Left Form: General settings (8 cols) */}
         <div className="md:col-span-8 space-y-6">
           <Card>
-            <CardHeader className="py-3 px-4 bg-slate-50 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-805">
+            <CardHeader className="py-3 px-4 bg-slate-50 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800">
               <CardTitle className="flex items-center gap-2">
                 <Store className="w-4 h-4 text-indigo-600" />
                 Store General Information
@@ -161,7 +163,7 @@ export function Settings() {
 
           {/* Branch Configuration list */}
           <Card>
-            <CardHeader className="py-3 px-4 bg-slate-50 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-805">
+            <CardHeader className="py-3 px-4 bg-slate-50 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800">
               <CardTitle className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-indigo-600" />
                 Multi-branch Locations Registry
@@ -178,7 +180,7 @@ export function Settings() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
-                  {storeSettings.branches.map((b) => (
+                  {branches.map((b) => (
                     <tr key={b.id} className="text-slate-700 dark:text-slate-200">
                       <td className="p-3 font-bold font-mono">{b.id}</td>
                       <td className="p-3 font-semibold">{b.name}</td>
@@ -186,8 +188,8 @@ export function Settings() {
                       <td className="p-3">
                         <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
                           b.isActive
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-405'
-                            : 'bg-rose-50 text-rose-700 dark:bg-rose-950/20 dark:text-rose-455'
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400'
+                            : 'bg-rose-50 text-rose-700 dark:bg-rose-950/20 dark:text-rose-400'
                         }`}>
                           {b.isActive ? 'Active Counter' : 'Inactive'}
                         </span>
@@ -245,7 +247,7 @@ export function Settings() {
 
           {/* Tax config Card */}
           <Card>
-            <CardHeader className="py-3 px-4 bg-slate-50 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-805">
+            <CardHeader className="py-3 px-4 bg-slate-50 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800">
               <CardTitle className="flex items-center gap-2">
                 <Percent className="w-4 h-4 text-indigo-600" />
                 GST Tax Parameters
@@ -258,12 +260,12 @@ export function Settings() {
                 required
                 min="0"
                 max="100"
-                value={cartTaxPercent}
-                onChange={(e) => setCartTaxPercent(Number(e.target.value))}
+                value={cartTaxPercent ?? 0}
+                onChange={(e) => setCartTaxPercent?.(Number(e.target.value))}
               />
 
-              <div className="bg-slate-50 dark:bg-slate-955/30 p-3 rounded-lg border border-slate-100 dark:border-slate-800 text-[10px] text-slate-455 dark:text-slate-500 leading-normal flex items-start gap-2 select-none">
-                <HelpCircle className="w-4.5 h-4.5 text-indigo-500 shrink-0 mt-0.5" />
+              <div className="bg-slate-50 dark:bg-slate-950/30 p-3 rounded-lg border border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 leading-normal flex items-start gap-2 select-none">
+                <HelpCircle className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
                 <p>
                   Adjusting the sales GST tax dynamically propagates calculations to the POS cashier register, receipts template, and audit reports.
                 </p>

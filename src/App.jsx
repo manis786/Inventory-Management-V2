@@ -1,9 +1,9 @@
+import { useEffect } from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
 import AppShell from './components/layout/AppShell';
 import { Toaster } from 'react-hot-toast';
 
-// Import Pages
 import Dashboard from './pages/Dashboard';
 import POSSales from './pages/POSSales';
 import CreditSales from './pages/CreditSales';
@@ -22,7 +22,6 @@ import { FinanceDashboard } from './pages/FinanceDashboard';
 import { ChartOfAccounts } from './pages/chartofAccounts';
 import Purchases from './pages/Purchases.jsx';
 
-// Component Imports
 import { PurchaseManager } from './components/ui/PurchaseManager.jsx';
 import TrialBalance from './components/ui/TrialBalance.jsx';
 import { BalanceSheet } from './components/ui/BalanceSheet.jsx';
@@ -33,30 +32,38 @@ import { InventoryValuation } from './components/ui/InventoryValuation';
 import { ItemCardexLedger } from './components/ui/ItemCardexLedger';
 import { PeakHourAnalytics } from './components/ui/PeakHourAnalytics';
 import { ReturnsAndVoidsLog } from './components/ui/ReturnsAndVoidsLog';
+import { StockAging } from './components/ui/StockAging';
+import { CustomerStatement } from './components/ui/CustomerStatement';
+import { VendorLedger } from './components/ui/VendorLedger';
 
-// Login Page Import
 import Login from './pages/Login.jsx';
 
 function ERPContent() {
-  const { activeModule, activeReport, currentUser } = useApp();
+  const { activeModule, activeReport, currentUser, refreshAllData } = useApp();
   const navigate = useNavigate();
 
-  // 1. Frontend Auth Check
   const isAuthenticated = !!localStorage.getItem('token');
 
-  // 2. Standard Logout Handler
+  // Refresh shared ERP data when switching modules or reports
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    refreshAllData();
+  }, [activeModule, activeReport, isAuthenticated, refreshAllData]);
+
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('erp_active_module');
+    localStorage.removeItem('erp_active_report');
     navigate('/login');
   };
 
-  // 3. Auth Guard
   if (!isAuthenticated) {
     return <Login />;
   }
 
-  const renderOperationsReport = (reportId) => {
+  // Render operations and supply-chain report components by reportId
+  const renderReportById = (reportId) => {
     switch (reportId) {
       case 'daily_register_report':
         return <DailyCashRegister />;
@@ -70,12 +77,17 @@ function ERPContent() {
         return <PeakHourAnalytics />;
       case 'void_returns_report':
         return <ReturnsAndVoidsLog />;
+      case 'stock_aging':
+        return <StockAging />;
+      case 'customer_statement':
+        return <CustomerStatement />;
+      case 'vendor_statement':
+        return <VendorLedger />;
       default:
         return null;
     }
   };
 
-  // 4. Active module render switch
   const renderModule = () => {
     if (activeModule === 'Trial Balance') {
       return <TrialBalance />;
@@ -85,12 +97,14 @@ function ERPContent() {
       return <ProfitAndLoss />;
     }
 
-    if (activeModule === 'Operations Report') {
-      return renderOperationsReport(activeReport) || <Reports />;
-    }
-if (activeModule === 'Balance Sheet') {
+    if (activeModule === 'Balance Sheet') {
       return <BalanceSheet />;
     }
+
+    if (activeModule === 'Operations Report' || activeModule === 'Supply Chain Reports') {
+      return renderReportById(activeReport) || <Reports />;
+    }
+
     switch (activeModule) {
       case 'Dashboard':
         return <Dashboard />;
@@ -127,7 +141,7 @@ if (activeModule === 'Balance Sheet') {
         if (activeReport === 'pl_statement') {
           return <ProfitAndLoss />;
         }
-        return renderOperationsReport(activeReport) || <Reports />;
+        return renderReportById(activeReport) || <Reports />;
       case 'Human Resources':
         return <HumanResources />;
       case 'Users & Roles':
@@ -149,15 +163,14 @@ if (activeModule === 'Balance Sheet') {
   );
 }
 
-// Clean App wrapper without double Router crash
 function App() {
   return (
     <AppProvider>
       <Toaster position="top-right" />
       <Routes>
-        <Route path="/*" element={<ERPContent />} />
         <Route path="/reports/trial-balance" element={<TrialBalance />} />
         <Route path="/reports/profit-loss" element={<ProfitAndLoss />} />
+        <Route path="/*" element={<ERPContent />} />
       </Routes>
     </AppProvider>
   );
