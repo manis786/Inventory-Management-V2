@@ -197,6 +197,8 @@ export function Sidebar() {
                             ? activeModule === 'Trial Balance'
                             : sub.id === 'pl_statement'
                             ? activeModule === 'Profit & Loss'
+                            : sub.id === 'balance_sheet'
+                            ? activeModule === 'Balance Sheet'
                             : isOpsReport
                             ? (activeModule === 'Operations Report' || activeModule === 'Reports') &&
                               activeReport === sub.id
@@ -212,6 +214,9 @@ export function Sidebar() {
                               } else if (sub.id === 'pl_statement') {
                                 setActiveModule('Profit & Loss');
                                 if (setActiveReport) setActiveReport('pl_statement');
+                              } else if (sub.id === 'balance_sheet') {
+                                setActiveModule('Balance Sheet');
+                                if (setActiveReport) setActiveReport('balance_sheet');
                               } else if (isOpsReport) {
                                 setActiveModule('Operations Report');
                                 if (setActiveReport) setActiveReport(sub.id);

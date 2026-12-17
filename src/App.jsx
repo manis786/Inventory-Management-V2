@@ -25,6 +25,7 @@ import Purchases from './pages/Purchases.jsx';
 // Component Imports
 import { PurchaseManager } from './components/ui/PurchaseManager.jsx';
 import TrialBalance from './components/ui/TrialBalance.jsx';
+import { BalanceSheet } from './components/ui/BalanceSheet.jsx';
 import { ProfitAndLoss } from './components/ui/ProfitAndLoss';
 import { DailyCashRegister } from './components/ui/DailyCashRegister';
 import { SalesAndMargins } from './components/ui/SalesAndMargins';
@@ -87,7 +88,9 @@ function ERPContent() {
     if (activeModule === 'Operations Report') {
       return renderOperationsReport(activeReport) || <Reports />;
     }
-
+if (activeModule === 'Balance Sheet') {
+      return <BalanceSheet />;
+    }
     switch (activeModule) {
       case 'Dashboard':
         return <Dashboard />;
